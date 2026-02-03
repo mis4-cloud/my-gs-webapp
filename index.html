@@ -1979,5 +1979,80 @@
             });
         }
     </script>
+    <script>
+/* =========================
+   CONFIG
+========================= */
+const API_URL = "https://script.google.com/macros/s/AKfycbwOuUfuL1XzvAc0exvX9ARfx96zkzMrQJPRlC1ZHVZcKHwUBQYwo1X0-oBWP6S8fii6Mg/exec";
+
+/* =========================
+   MAIN LOAD FUNCTION
+========================= */
+async function loadDashboard(filters = {}) {
+  showLoader(true);
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({ filters })
+    });
+
+    const data = await res.json();
+
+    if (!data.success) {
+      alert("API Error: " + data.error);
+      return;
+    }
+
+    // 🔥 PURE DATA → UI FUNCTIONS
+    renderMetrics(data.metrics);
+    renderBranches(data.branches);
+    renderTrends(data.trends);
+    renderExceptions(data.exceptions);
+
+    document.getElementById("recordCount").innerText =
+      `Records: ${data.recordCount}`;
+
+  } catch (err) {
+    console.error(err);
+    alert("Something went wrong");
+  } finally {
+    showLoader(false);
+  }
+}
+
+/* =========================
+   FILTER HANDLING
+========================= */
+function applyFilters() {
+  const filters = {
+    fromDate: document.getElementById("fromDate")?.value || "",
+    toDate: document.getElementById("toDate")?.value || "",
+    branch: document.getElementById("branch")?.value || "",
+    status: document.getElementById("status")?.value || ""
+  };
+
+  loadDashboard(filters);
+}
+
+/* =========================
+   UI HELPERS
+========================= */
+function showLoader(show) {
+  const el = document.getElementById("loader");
+  if (!el) return;
+  el.style.display = show ? "block" : "none";
+}
+
+/* =========================
+   PAGE LOAD
+========================= */
+window.onload = () => {
+  loadDashboard(); // initial load
+};
+</script>
 </body>
 </html>
