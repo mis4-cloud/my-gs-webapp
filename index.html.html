@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Dashboard - Cheers Financials</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --purple-light: #e9d5ff;
+            --blue-light: #dbeafe;
+            --yellow-light: #fef3c7;
+            --green-light: #d1fae5;
+            --pink-light: #fce7f3;
+            --bg-primary: #f8fafc;
+            --bg-secondary: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            padding: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .dashboard-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .logo {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .logo img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
+        }
+
+        .header-text h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .header-right {
+            text-align: right;
+        }
+
+        .date-range {
+            display: inline-block;
+            padding: 0.625rem 1.25rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            font-size: 0.813rem;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            margin-bottom: 0.5rem;
+        }
+
+        .total-records-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .total-records-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .filters-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 24px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .filter-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-header h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .filter-icon {
+            font-size: 1.25rem;
+        }
+
+        .filters-row {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr auto;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .filter-group select {
+            width: 100%;
+            padding: 0.75rem 0.875rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 0.875rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+        }
+
+        .filter-group select:hover {
+            border-color: var(--primary);
+            background: white;
+        }
+
+        .filter-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            background: white;
+        }
+
+        .btn {
+            padding: 0.75rem 1.75rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.02em;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .tabs-container {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 0.5rem;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            justify-content: flex-start;
+        }
+
+        .tab {
+            padding: 0.875rem 1.5rem;
+            background: transparent;
+            border: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-grid.ratios-grid {
+            grid-template-columns: repeat(4, 1fr);
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 1.75rem;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .kpi-card.purple {
+            background: linear-gradient(135deg, #e9d5ff 0%, #ddd6fe 100%);
+            border: none;
+        }
+
+        .kpi-card.blue {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border: none;
+        }
+
+        .kpi-card.yellow {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: none;
+        }
+
+        .kpi-card.green {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border: none;
+        }
+
+        .kpi-card.pink {
+            background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+            border: none;
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .kpi-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+            font-weight: 700;
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            line-height: 1;
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-primary);
+        }
+
+        .kpi-budget {
+            font-size: 0.813rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            font-weight: 500;
+        }
+
+        .kpi-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.375rem 0.875rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .kpi-change.positive {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .kpi-change.negative {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        .content-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .card-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .card-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .table-container {
+            max-height: 600px;
+            overflow-y: auto;
+            overflow-x: auto;
+        }
+
+        .table-container::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .table-container::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+            border-radius: 4px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .data-table thead th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .data-table thead th:first-child {
+            border-top-left-radius: 12px;
+        }
+
+        .data-table thead th:last-child {
+            border-top-right-radius: 12px;
+        }
+
+        .data-table tbody tr {
+            transition: all 0.2s;
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--bg-primary);
+        }
+
+        .data-table tbody td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.875rem;
+        }
+
+        .data-table tbody tr:last-child td:first-child {
+            border-bottom-left-radius: 12px;
+        }
+
+        .data-table tbody tr:last-child td:last-child {
+            border-bottom-right-radius: 12px;
+        }
+
+        .value-cell {
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+        }
+
+        .variance-positive {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .variance-negative {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        .pl-row-indent {
+            padding-left: 2rem !important;
+        }
+
+        .pl-row-bold {
+            font-weight: 700;
+            background: var(--bg-primary);
+        }
+
+        .branch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .branch-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .branch-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .branch-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .branch-name {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .branch-rank {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .branch-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .branch-metric {
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-value {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .metric-change {
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 450px;
+            margin-top: 1.5rem;
+            width: 100%;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            justify-items: end;
+        }
+
+        .chart-grid .content-card {
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        .exception-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .exception-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .exception-list::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+            border-radius: 4px;
+        }
+
+        .exception-list::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        .exception-list::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        .exception-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem;
+            background: var(--bg-primary);
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+            transition: all 0.2s;
+        }
+
+        .exception-item:hover {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .exception-item.warning {
+            border-left-color: var(--warning);
+        }
+
+        .exception-item.danger {
+            border-left-color: var(--danger);
+        }
+
+        .exception-item.success {
+            border-left-color: var(--success);
+        }
+
+        .exception-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.938rem;
+        }
+
+        .exception-type {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .exception-values {
+            text-align: right;
+        }
+
+        .exception-amount {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .exception-percentage {
+            font-size: 0.813rem;
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .error-message {
+            background: #fee;
+            border: 2px solid var(--danger);
+            color: var(--danger);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            font-weight: 500;
+        }
+
+        @media (max-width: 1400px) {
+            .kpi-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .filters-row {
+                grid-template-columns: 1fr 1fr;
+                gap: 1rem;
+            }
+
+            .filters-row .btn {
+                grid-column: 1 / -1;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .kpi-grid.ratios-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            .header-left {
+                flex-direction: column;
+            }
+
+            .header-right {
+                text-align: left;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-grid.ratios-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters-row {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs-container {
+                overflow-x: auto;
+                justify-content: flex-start;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .mb-3 { margin-bottom: 1.5rem; }
+        .mt-1 { margin-top: 0.5rem; }
+        .mt-2 { margin-top: 1rem; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="main-content">
+        <div class="dashboard-header">
+            <div class="header-left">
+                <div class="logo">
+                    <img id="logoImage" src="" alt="Cheers">
+                </div>
+                <div class="header-text">
+                    <h1>Financial Dashboard</h1>
+                    <div class="subtitle">Supermarket Chain Management Accounts</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="date-range" id="dateRangeDisplay">Loading...</div>
+                <div class="total-records-label">Total Records</div>
+                <div class="total-records-number" id="totalRecords">0</div>
+            </div>
+        </div>
+
+        <div class="filters-section">
+            <div class="filter-header">
+                <span class="filter-icon">🔍</span>
+                <h3>Filter Dashboard Data</h3>
+            </div>
+            <div class="filters-row">
+                <div class="filter-group">
+                    <label for="branchFilter">Branch Code</label>
+                    <select id="branchFilter">
+                        <option value="all">All Branches</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="monthFilter">Month</label>
+                    <select id="monthFilter">
+                        <option value="all">All Months</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="fromMonthFilter">From Month</label>
+                    <select id="fromMonthFilter">
+                        <option value="">From</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="toMonthFilter">To Month</label>
+                    <select id="toMonthFilter">
+                        <option value="">To</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="refreshData()">
+                    🔄 Refresh
+                </button>
+            </div>
+        </div>
+
+        <div class="tabs-container">
+            <button class="tab active" onclick="switchTab('executive-summary')">Executive Summary</button>
+            <button class="tab" onclick="switchTab('pl-statement')">P&L Statement</button>
+            <button class="tab" onclick="switchTab('trends')">Trends</button>
+            <button class="tab" onclick="switchTab('branches')">Branches</button>
+            <button class="tab" onclick="switchTab('ratios')">Ratios</button>
+            <button class="tab" onclick="switchTab('exceptions')">Exceptions</button>
+        </div>
+
+        <div id="executive-summary" class="tab-content active">
+            <div class="kpi-grid">
+                <div class="kpi-card purple">
+                    <div class="kpi-header">
+                        <div>
+                            <div class="kpi-label">Total Revenue</div>
+                        </div>
+                        <div class="kpi-icon">💰</div>
+                    </div>
+                    <div class="kpi-value" id="totalRevenueValue">K0.00M</div>
+                    <div class="kpi-budget" id="totalRevenueBudget">Budget: K0.00M</div>
+                    <div class="kpi-change negative" id="totalRevenueChange">↓ 0.0%</div>
+                </div>
+
+                <div class="kpi-card blue">
+                    <div class="kpi-header">
+                        <div>
+                            <div class="kpi-label">Gross Profit</div>
+                        </div>
+                        <div class="kpi-icon">📈</div>
+                    </div>
+                    <div class="kpi-value" id="grossProfitValue">K0.00M</div>
+                    <div class="kpi-budget" id="grossProfitBudget">Budget: K0.00M</div>
+                    <div class="kpi-change negative" id="grossProfitChange">↓ 0.0%</div>
+                </div>
+
+                <div class="kpi-card yellow">
+                    <div class="kpi-header">
+                        <div>
+                            <div class="kpi-label">Total Expenses</div>
+                        </div>
+                        <div class="kpi-icon">💸</div>
+                    </div>
+                    <div class="kpi-value" id="totalExpensesValue">K0.00K</div>
+                    <div class="kpi-budget" id="totalExpensesBudget">Budget: K0.00K</div>
+                    <div class="kpi-change negative" id="totalExpensesChange">↑ 0.0%</div>
+                </div>
+
+                <div class="kpi-card green">
+                    <div class="kpi-header">
+                        <div>
+                            <div class="kpi-label">EBITDA</div>
+                        </div>
+                        <div class="kpi-icon">🎯</div>
+                    </div>
+                    <div class="kpi-value" id="ebitdaValue">K0.00M</div>
+                    <div class="kpi-budget" id="ebitdaBudget">Budget: K0.00M</div>
+                    <div class="kpi-change negative" id="ebitdaChange">↓ 0.0%</div>
+                </div>
+
+                <div class="kpi-card pink">
+                    <div class="kpi-header">
+                        <div>
+                            <div class="kpi-label">Net Profit</div>
+                        </div>
+                        <div class="kpi-icon">✨</div>
+                    </div>
+                    <div class="kpi-value" id="netProfitValue">K0.00M</div>
+                    <div class="kpi-budget" id="netProfitBudget">Budget: K0.00M</div>
+                    <div class="kpi-change negative" id="netProfitChange">↓ 0.0%</div>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Consolidated P&L</div>
+                        <div class="card-subtitle">Financial performance overview</div>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th class="text-right">Actual</th>
+                                <th class="text-right">% Rev</th>
+                                <th class="text-right">% GP</th>
+                                <th class="text-right">Budget</th>
+                                <th class="text-right">Variance</th>
+                                <th class="text-right">Var %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="consolidatedPLTable">
+                            <tr><td colspan="7" class="text-center">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="content-card" style="max-width: 100%; margin-left: auto; margin-right: 0;">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Revenue & EBITDA Trend</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="revenueEbitdaChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div id="pl-statement" class="tab-content">
+            <div class="content-card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Management Income Statement</div>
+                        <div class="card-subtitle">Detailed profit and loss analysis</div>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th class="text-right">Actual</th>
+                                <th class="text-right">% Rev</th>
+                                <th class="text-right">% GP</th>
+                                <th class="text-right">Budget</th>
+                                <th class="text-right">Variance</th>
+                                <th class="text-right">Var %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="plStatementTable">
+                            <tr><td colspan="7" class="text-center">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="chart-grid" style="grid-template-columns: 1fr 1fr;">
+                <div class="content-card" style="max-width: 100%;">
+                    <div class="card-header">
+                        <div class="card-title">Monthly Revenue Breakdown</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="monthlyRevenueChart"></canvas>
+                    </div>
+                </div>
+                <div class="content-card" style="max-width: 100%;">
+                    <div class="card-header">
+                        <div class="card-title">Monthly EBITDA</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="monthlyEbitdaChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="trends" class="tab-content">
+            <div class="chart-grid" style="grid-template-columns: 1fr 1fr;">
+                <div class="content-card" style="max-width: 100%;">
+                    <div class="card-header">
+                        <div class="card-title">Revenue Trend</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="revenueTrendChart"></canvas>
+                    </div>
+                </div>
+                <div class="content-card" style="max-width: 100%;">
+                    <div class="card-header">
+                        <div class="card-title">Expenses Trend</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="expensesTrendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="content-card" style="max-width: 100%;">
+                <div class="card-header">
+                    <div class="card-title">EBITDA & Gross Profit Trend</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="ebitdaGpTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div id="branches" class="tab-content">
+            <div class="branch-grid" id="branchesGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <div class="loading-text">Loading branch data...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="ratios" class="tab-content">
+            <div class="kpi-grid ratios-grid">
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div>
+                            <div class="kpi-label">Gross Margin</div>
+                            <div class="card-subtitle">Gross Profit / Revenue</div>
+                        </div>
+                        <div class="kpi-icon">📊</div>
+                    </div>
+                    <div class="kpi-value" id="grossMarginValue">0.0%</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div>
+                            <div class="kpi-label">EBITDA Margin</div>
+                            <div class="card-subtitle">EBITDA / Revenue</div>
+                        </div>
+                        <div class="kpi-icon">📈</div>
+                    </div>
+                    <div class="kpi-value" id="ebitdaMarginValue">0.0%</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div>
+                            <div class="kpi-label">Net Profit Margin</div>
+                            <div class="card-subtitle">Net Profit / Revenue</div>
+                        </div>
+                        <div class="kpi-icon">💎</div>
+                    </div>
+                    <div class="kpi-value" id="netProfitMarginValue">0.0%</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div>
+                            <div class="kpi-label">Expense Ratio</div>
+                            <div class="card-subtitle">Expenses / Revenue</div>
+                        </div>
+                        <div class="kpi-icon">💸</div>
+                    </div>
+                    <div class="kpi-value" id="expenseRatioValue">0.0%</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="exceptions" class="tab-content">
+            <div class="chart-grid">
+                <div class="content-card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">🔴 Top 50 Over-Budget Accounts</div>
+                        </div>
+                    </div>
+                    <div class="exception-list" id="overBudgetList">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <div class="loading-text">Loading exceptions...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">🟢 Good Account Ledger (Under Budget)</div>
+                        </div>
+                    </div>
+                    <div class="exception-list" id="underBudgetList">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <div class="loading-text">Loading exceptions...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-grid">
+                <div class="content-card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">⚠️ Top 5 Branches (Worst)</div>
+                        </div>
+                    </div>
+                    <div class="exception-list" id="worstBranchesList">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <div class="loading-text">Loading branch data...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">💚 Good 5 Branches (Best)</div>
+                        </div>
+                    </div>
+                    <div class="exception-list" id="bestBranchesList">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <div class="loading-text">Loading branch data...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentData = [];
+        let allData = [];
+        let filterOptions = {};
+        let charts = {};
+        let currentTab = 'executive-summary';
+        let tabFilters = {
+            'executive-summary': {},
+            'pl-statement': {},
+            'trends': {},
+            'branches': {},
+            'ratios': {},
+            'exceptions': {}
+        };
+
+        window.onload = function() {
+            console.log('Dashboard initializing...');
+            loadLogo();
+            loadFilterOptions();
+            loadData();
+        };
+
+        function loadLogo() {
+            if (typeof google === 'undefined' || !google.script) {
+                document.getElementById('logoImage').src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" rx="8" fill="%23667eea"/><text x="20" y="28" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="white">C</text></svg>';
+                return;
+            }
+            
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        document.getElementById('logoImage').src = result.base64;
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Logo error:', error);
+                })
+                .getLogoBase64();
+        }
+
+        function loadFilterOptions() {
+            if (typeof google === 'undefined' || !google.script) {
+                return;
+            }
+            
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        filterOptions = result;
+                        populateFilters();
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Filter options error:', error);
+                })
+                .getFilterOptions();
+        }
+
+        function populateFilters() {
+            const months = filterOptions.months || [];
+            const branches = filterOptions.branchCodes || [];
+
+            const monthSelect = document.getElementById('monthFilter');
+            monthSelect.innerHTML = '<option value="all">All Months</option>';
+            months.forEach(month => {
+                const option = document.createElement('option');
+                option.value = month;
+                option.textContent = month;
+                monthSelect.appendChild(option);
+            });
+
+            const fromMonthSelect = document.getElementById('fromMonthFilter');
+            fromMonthSelect.innerHTML = '<option value="">From</option>';
+            months.forEach(month => {
+                const option = document.createElement('option');
+                option.value = month;
+                option.textContent = month;
+                fromMonthSelect.appendChild(option);
+            });
+
+            const toMonthSelect = document.getElementById('toMonthFilter');
+            toMonthSelect.innerHTML = '<option value="">To</option>';
+            months.forEach(month => {
+                const option = document.createElement('option');
+                option.value = month;
+                option.textContent = month;
+                toMonthSelect.appendChild(option);
+            });
+
+            const branchSelect = document.getElementById('branchFilter');
+            branchSelect.innerHTML = '<option value="all">All Branches</option>';
+            branches.forEach(branch => {
+                const option = document.createElement('option');
+                option.value = branch;
+                option.textContent = branch;
+                branchSelect.appendChild(option);
+            });
+        }
+
+        function loadData() {
+            if (typeof google === 'undefined' || !google.script) {
+                showError('Google Apps Script not available. Please deploy as web app.');
+                return;
+            }
+            
+            console.log('Loading data...');
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    console.log('Data loaded:', result);
+                    if (result.success) {
+                        allData = result.data;
+                        currentData = result.data;
+                        document.getElementById('totalRecords').textContent = result.recordCount;
+                        updateDateRange();
+                        processData();
+                    } else {
+                        showError('Failed to load: ' + result.error);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Load error:', error);
+                    showError('Error: ' + error);
+                })
+                .getAllData();
+        }
+
+        function refreshData() {
+            if (typeof google === 'undefined' || !google.script) {
+                return;
+            }
+
+            tabFilters[currentTab] = {};
+
+            document.getElementById('monthFilter').value = 'all';
+            document.getElementById('fromMonthFilter').value = '';
+            document.getElementById('toMonthFilter').value = '';
+            document.getElementById('branchFilter').value = 'all';
+
+            currentData = allData;
+            if (allData && allData.length > 0) {
+                document.getElementById('totalRecords').textContent = allData.length;
+                updateDateRange();
+                processData();
+            } else {
+                loadData();
+            }
+        }
+
+        function applyFilters() {
+            if (typeof google === 'undefined' || !google.script) {
+                return;
+            }
+            
+            const month = document.getElementById('monthFilter').value;
+            const fromMonth = document.getElementById('fromMonthFilter').value;
+            const toMonth = document.getElementById('toMonthFilter').value;
+            const branchCode = document.getElementById('branchFilter').value;
+
+            if (month !== 'all' && (fromMonth || toMonth)) {
+                alert('Cannot use Month and From/To Month together');
+                return;
+            }
+
+            if ((fromMonth && !toMonth) || (!fromMonth && toMonth)) {
+                alert('Select both From and To Month');
+                return;
+            }
+
+            const filters = {
+                month: month,
+                fromMonth: fromMonth,
+                toMonth: toMonth,
+                branchCode: branchCode
+            };
+
+            tabFilters[currentTab] = filters;
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        currentData = result.data;
+                        document.getElementById('totalRecords').textContent = result.recordCount;
+                        updateDateRange();
+                        processData();
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Filter error:', error);
+                })
+                .getFilteredData(filters);
+        }
+
+        function updateDateRange() {
+            if (!currentData || currentData.length === 0) {
+                document.getElementById('dateRangeDisplay').textContent = 'No data';
+                return;
+            }
+
+            const months = currentData.map(d => d.month).filter(m => m).sort();
+            if (months.length === 0) {
+                return;
+            }
+
+            const minMonth = months[0];
+            const maxMonth = months[months.length - 1];
+
+            document.getElementById('dateRangeDisplay').textContent = `Data updated from ${minMonth} to ${maxMonth}`;
+        }
+
+        function processData() {
+            if (typeof google === 'undefined' || !google.script || !currentData || currentData.length === 0) {
+                return;
+            }
+            
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        updateKPIs(result.metrics);
+                        updatePLTables(result.metrics);
+                        updateRatios(result.metrics);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Metrics error:', error);
+                })
+                .calculateMetrics(currentData);
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        updateBranches(result.branches);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Branch error:', error);
+                })
+                .getBranchPerformance(currentData);
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        updateExceptions(result.exceptions);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Exceptions error:', error);
+                })
+                .getExceptions(currentData);
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        updateTrendCharts(result.trends);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Trends error:', error);
+                })
+                .getTrendData(currentData);
+        }
+
+        function formatCurrency(value) {
+            if (Math.abs(value) >= 1000000) {
+                return 'K' + (value / 1000000).toFixed(2) + 'M';
+            } else if (Math.abs(value) >= 1000) {
+                return 'K' + (value / 1000).toFixed(1) + 'K';
+            } else {
+                return 'K' + value.toFixed(0);
+            }
+        }
+
+        function formatPercentage(value) {
+            return (value >= 0 ? '+' : '') + value.toFixed(1) + '%';
+        }
+
+        function updateKPIs(metrics) {
+            if (!metrics) return;
+            
+            document.getElementById('totalRevenueValue').textContent = formatCurrency(metrics.totalRevenue);
+            document.getElementById('totalRevenueBudget').textContent = 'Budget: ' + formatCurrency(metrics.budgetedTotalRevenue);
+            updateChangeElement('totalRevenueChange', metrics.revenueVariancePct);
+
+            document.getElementById('grossProfitValue').textContent = formatCurrency(metrics.grossProfit);
+            document.getElementById('grossProfitBudget').textContent = 'Budget: ' + formatCurrency(metrics.budgetedGrossProfit);
+            updateChangeElement('grossProfitChange', metrics.grossProfitVariancePct);
+
+            document.getElementById('totalExpensesValue').textContent = formatCurrency(metrics.totalExpenses);
+            document.getElementById('totalExpensesBudget').textContent = 'Budget: ' + formatCurrency(metrics.budgetedTotalExpenses);
+            updateChangeElement('totalExpensesChange', metrics.expensesVariancePct, true);
+
+            document.getElementById('ebitdaValue').textContent = formatCurrency(metrics.ebitda);
+            document.getElementById('ebitdaBudget').textContent = 'Budget: ' + formatCurrency(metrics.budgetedEbitda);
+            updateChangeElement('ebitdaChange', metrics.ebitdaVariancePct);
+
+            document.getElementById('netProfitValue').textContent = formatCurrency(metrics.netProfit);
+            document.getElementById('netProfitBudget').textContent = 'Budget: ' + formatCurrency(metrics.budgetedNetProfit);
+            updateChangeElement('netProfitChange', metrics.netProfitVariancePct);
+        }
+
+        function updateChangeElement(elementId, value, inverseLogic = false) {
+            const element = document.getElementById(elementId);
+            const isPositive = inverseLogic ? value < 0 : value >= 0;
+            element.className = 'kpi-change ' + (isPositive ? 'positive' : 'negative');
+            element.textContent = (value >= 0 ? '↑ ' : '↓ ') + Math.abs(value).toFixed(1) + '%';
+        }
+
+        function updatePLTables(metrics) {
+            const m = metrics;
+            const rows = [
+                {
+                    desc: 'Revenue',
+                    actual: m.revenue,
+                    pctRev: 100,
+                    pctGP: '-',
+                    budget: m.budgetedRevenue,
+                    variance: m.revenue - m.budgetedRevenue,
+                    varPct: m.budgetedRevenue ? ((m.revenue - m.budgetedRevenue) / m.budgetedRevenue * 100) : 0,
+                    bold: true
+                },
+                {
+                    desc: 'Less: Cost of Sales',
+                    actual: m.costOfSales,
+                    pctRev: m.totalRevenue ? (m.costOfSales / m.totalRevenue * 100) : 0,
+                    pctGP: '-',
+                    budget: m.budgetedCostOfSales,
+                    variance: m.costOfSales - m.budgetedCostOfSales,
+                    varPct: m.budgetedCostOfSales ? ((m.costOfSales - m.budgetedCostOfSales) / m.budgetedCostOfSales * 100) : 0
+                },
+                {
+                    desc: 'Gross Profit',
+                    actual: m.grossProfit,
+                    pctRev: m.grossMargin,
+                    pctGP: 100,
+                    budget: m.budgetedGrossProfit,
+                    variance: m.grossProfitVariance,
+                    varPct: m.grossProfitVariancePct,
+                    bold: true
+                },
+                {
+                    desc: '  Administrative expenses',
+                    actual: m.administrativeExpenses,
+                    pctRev: m.totalRevenue ? (m.administrativeExpenses / m.totalRevenue * 100) : 0,
+                    pctGP: m.grossProfit ? (m.administrativeExpenses / m.grossProfit * 100) : 0,
+                    budget: m.budgetedAdministrativeExpenses,
+                    variance: m.administrativeExpenses - m.budgetedAdministrativeExpenses,
+                    varPct: m.budgetedAdministrativeExpenses ? ((m.administrativeExpenses - m.budgetedAdministrativeExpenses) / m.budgetedAdministrativeExpenses * 100) : 0,
+                    indent: true
+                },
+                {
+                    desc: '  Employee Benefit expenses',
+                    actual: m.employeeBenefitExpenses,
+                    pctRev: m.totalRevenue ? (m.employeeBenefitExpenses / m.totalRevenue * 100) : 0,
+                    pctGP: m.grossProfit ? (m.employeeBenefitExpenses / m.grossProfit * 100) : 0,
+                    budget: m.budgetedEmployeeBenefitExpenses,
+                    variance: m.employeeBenefitExpenses - m.budgetedEmployeeBenefitExpenses,
+                    varPct: m.budgetedEmployeeBenefitExpenses ? ((m.employeeBenefitExpenses - m.budgetedEmployeeBenefitExpenses) / m.budgetedEmployeeBenefitExpenses * 100) : 0,
+                    indent: true
+                },
+                {
+                    desc: '  Operating expenses',
+                    actual: m.operatingExpenses,
+                    pctRev: m.totalRevenue ? (m.operatingExpenses / m.totalRevenue * 100) : 0,
+                    pctGP: m.grossProfit ? (m.operatingExpenses / m.grossProfit * 100) : 0,
+                    budget: m.budgetedOperatingExpenses,
+                    variance: m.operatingExpenses - m.budgetedOperatingExpenses,
+                    varPct: m.budgetedOperatingExpenses ? ((m.operatingExpenses - m.budgetedOperatingExpenses) / m.budgetedOperatingExpenses * 100) : 0,
+                    indent: true
+                },
+                {
+                    desc: '  Selling and Distribution',
+                    actual: m.sellingExpenses,
+                    pctRev: m.totalRevenue ? (m.sellingExpenses / m.totalRevenue * 100) : 0,
+                    pctGP: m.grossProfit ? (m.sellingExpenses / m.grossProfit * 100) : 0,
+                    budget: m.budgetedSellingExpenses,
+                    variance: m.sellingExpenses - m.budgetedSellingExpenses,
+                    varPct: m.budgetedSellingExpenses ? ((m.sellingExpenses - m.budgetedSellingExpenses) / m.budgetedSellingExpenses * 100) : 0,
+                    indent: true
+                },
+                {
+                    desc: 'EBITDA',
+                    actual: m.ebitda,
+                    pctRev: m.ebitdaMargin,
+                    pctGP: m.grossProfit ? (m.ebitda / m.grossProfit * 100) : 0,
+                    budget: m.budgetedEbitda,
+                    variance: m.ebitdaVariance,
+                    varPct: m.ebitdaVariancePct,
+                    bold: true
+                },
+                {
+                    desc: 'Less: Interest cost',
+                    actual: m.interestCost,
+                    pctRev: m.totalRevenue ? (m.interestCost / m.totalRevenue * 100) : 0,
+                    pctGP: m.grossProfit ? (m.interestCost / m.grossProfit * 100) : 0,
+                    budget: m.budgetedInterestCost,
+                    variance: m.interestCost - m.budgetedInterestCost,
+                    varPct: m.budgetedInterestCost ? ((m.interestCost - m.budgetedInterestCost) / m.budgetedInterestCost * 100) : 0
+                },
+                {
+                    desc: 'Net Profit',
+                    actual: m.netProfit,
+                    pctRev: m.netProfitMargin,
+                    pctGP: m.grossProfit ? (m.netProfit / m.grossProfit * 100) : 0,
+                    budget: m.budgetedNetProfit,
+                    variance: m.netProfitVariance,
+                    varPct: m.netProfitVariancePct,
+                    bold: true
+                }
+            ];
+
+            ['consolidatedPLTable', 'plStatementTable'].forEach(tableId => {
+                const tbody = document.getElementById(tableId);
+                tbody.innerHTML = '';
+
+                rows.forEach(row => {
+                    const tr = document.createElement('tr');
+                    const classes = [];
+                    if (row.bold) classes.push('pl-row-bold');
+                    if (row.indent) classes.push('pl-row-indent');
+                    if (classes.length) tr.className = classes.join(' ');
+
+                    tr.innerHTML = `
+                        <td>${row.desc}</td>
+                        <td class="text-right value-cell">${formatCurrency(row.actual)}</td>
+                        <td class="text-right">${typeof row.pctRev === 'number' ? row.pctRev.toFixed(1) + '%' : row.pctRev}</td>
+                        <td class="text-right">${typeof row.pctGP === 'number' ? row.pctGP.toFixed(1) + '%' : row.pctGP}</td>
+                        <td class="text-right value-cell">${formatCurrency(row.budget)}</td>
+                        <td class="text-right ${row.variance >= 0 ? 'variance-negative' : 'variance-positive'}">${formatCurrency(row.variance)}</td>
+                        <td class="text-right ${row.varPct >= 0 ? 'variance-negative' : 'variance-positive'}">${formatPercentage(row.varPct)}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            });
+        }
+
+        function updateRatios(metrics) {
+            document.getElementById('grossMarginValue').textContent = metrics.grossMargin.toFixed(1) + '%';
+            document.getElementById('ebitdaMarginValue').textContent = metrics.ebitdaMargin.toFixed(1) + '%';
+            document.getElementById('netProfitMarginValue').textContent = metrics.netProfitMargin.toFixed(1) + '%';
+            document.getElementById('expenseRatioValue').textContent = metrics.expenseRatio.toFixed(1) + '%';
+        }
+
+        function updateBranches(branches) {
+            const grid = document.getElementById('branchesGrid');
+            grid.innerHTML = '';
+
+            branches.sort((a, b) => b.totalRevenue - a.totalRevenue);
+
+            branches.forEach((branch, index) => {
+                const card = document.createElement('div');
+                card.className = 'branch-card';
+                card.innerHTML = `
+                    <div class="branch-header">
+                        <div class="branch-name">${branch.branchCode}</div>
+                        <div class="branch-rank">#${index + 1}</div>
+                    </div>
+                    <div class="branch-metrics">
+                        <div class="branch-metric">
+                            <div class="metric-label">Revenue</div>
+                            <div class="metric-value">${formatCurrency(branch.totalRevenue)}</div>
+                            <div class="metric-change ${branch.revenueVariancePct >= 0 ? 'variance-positive' : 'variance-negative'}">
+                                ${formatPercentage(branch.revenueVariancePct)}
+                            </div>
+                        </div>
+                        <div class="branch-metric">
+                            <div class="metric-label">Gross Profit</div>
+                            <div class="metric-value">${formatCurrency(branch.grossProfit)}</div>
+                        </div>
+                        <div class="branch-metric">
+                            <div class="metric-label">EBITDA</div>
+                            <div class="metric-value">${formatCurrency(branch.ebitda)}</div>
+                        </div>
+                        <div class="branch-metric">
+                            <div class="metric-label">Net Profit</div>
+                            <div class="metric-value">${formatCurrency(branch.netProfit)}</div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function updateExceptions(exceptions) {
+            const overBudgetList = document.getElementById('overBudgetList');
+            overBudgetList.innerHTML = '';
+            (exceptions.overBudget || []).slice(0, 50).forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'exception-item danger';
+                div.innerHTML = `
+                    <div>
+                        <div class="exception-name">${item.name || 'N/A'}</div>
+                        <div class="exception-type">Over Budget</div>
+                    </div>
+                    <div class="exception-values">
+                        <div class="exception-amount">${formatCurrency(item.variance || 0)}</div>
+                        <div class="exception-percentage variance-negative">${formatPercentage(item.variancePct || 0)}</div>
+                    </div>
+                `;
+                overBudgetList.appendChild(div);
+            });
+
+            const underBudgetList = document.getElementById('underBudgetList');
+            underBudgetList.innerHTML = '';
+            (exceptions.underBudget || []).slice(0, 50).forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'exception-item success';
+                div.innerHTML = `
+                    <div>
+                        <div class="exception-name">${item.name || 'N/A'}</div>
+                        <div class="exception-type">Under Budget</div>
+                    </div>
+                    <div class="exception-values">
+                        <div class="exception-amount">${formatCurrency(Math.abs(item.variance || 0))}</div>
+                        <div class="exception-percentage variance-positive">${formatPercentage(item.variancePct || 0)}</div>
+                    </div>
+                `;
+                underBudgetList.appendChild(div);
+            });
+
+            const worstList = document.getElementById('worstBranchesList');
+            worstList.innerHTML = '';
+            (exceptions.worstBranches || []).forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'exception-item warning';
+                div.innerHTML = `
+                    <div>
+                        <div class="exception-name">${item.branch || 'N/A'}</div>
+                    </div>
+                    <div class="exception-values">
+                        <div class="exception-amount">${formatCurrency(item.netProfit || 0)}</div>
+                    </div>
+                `;
+                worstList.appendChild(div);
+            });
+
+            const bestList = document.getElementById('bestBranchesList');
+            bestList.innerHTML = '';
+            (exceptions.bestBranches || []).forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'exception-item success';
+                div.innerHTML = `
+                    <div>
+                        <div class="exception-name">${item.branch || 'N/A'}</div>
+                    </div>
+                    <div class="exception-values">
+                        <div class="exception-amount">${formatCurrency(item.netProfit || 0)}</div>
+                    </div>
+                `;
+                bestList.appendChild(div);
+            });
+        }
+
+        function updateTrendCharts(trends) {
+            const months = trends.map(t => t.month);
+            const revenue = trends.map(t => t.totalRevenue);
+            const expenses = trends.map(t => t.expenses);
+            const grossProfit = trends.map(t => t.grossProfit);
+            const ebitda = trends.map(t => t.ebitda);
+
+            Object.keys(charts).forEach(key => {
+                if (charts[key]) charts[key].destroy();
+            });
+
+            const ctx1 = document.getElementById('revenueEbitdaChart');
+            if (ctx1) {
+                charts.revenueEbitda = new Chart(ctx1, {
+                    type: 'line',
+                    data: {
+                        labels: months,
+                        datasets: [{
+                            label: 'Revenue',
+                            data: revenue,
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }, {
+                            label: 'EBITDA',
+                            data: ebitda,
+                            borderColor: '#764ba2',
+                            backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: getChartOptions()
+                });
+            }
+
+            const ctx2 = document.getElementById('monthlyRevenueChart');
+            if (ctx2) {
+                charts.monthlyRevenue = new Chart(ctx2, {
+                    type: 'bar',
+                    data: {
+                        labels: months,
+                        datasets: [{
+                            label: 'Revenue',
+                            data: revenue,
+                            backgroundColor: '#667eea'
+                        }]
+                    },
+                    options: getChartOptions()
+                });
+            }
+
+            const ctx3 = document.getElementById('monthlyEbitdaChart');
+            if (ctx3) {
+                charts.monthlyEbitda = new Chart(ctx3, {
+                    type: 'line',
+                    data: {
+                        labels: months,
+                        datasets: [{
+                            label: 'EBITDA',
+                            data: ebitda,
+                            borderColor: '#764ba2',
+                            backgroundColor: 'rgba(118, 75, 162, 0.2)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: getChartOptions()
+                });
+            }
+
+            const ctx4 = document.getElementById('revenueTrendChart');
+            if (ctx4) {
+                charts.revenueTrend = new Chart(ctx4, {
+                    type: 'line',
+                    data: {
+                        labels: months,
+                        datasets: [{
+                            label: 'Revenue',
+                            data: revenue,
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: getChartOptions()
+                });
+            }
+
+            const ctx5 = document.getElementById('expensesTrendChart');
+            if (ctx5) {
+                charts.expensesTrend = new Chart(ctx5, {
+                    type: 'line',
+                    data: {
+                        labels: months,
+                        datasets: [{
+                            label: 'Expenses',
+                            data: expenses,
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.2)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: getChartOptions()
+                });
+            }
+
+            const ctx6 = document.getElementById('ebitdaGpTrendChart');
+            if (ctx6) {
+                charts.ebitdaGpTrend = new Chart(ctx6, {
+                    type: 'bar',
+                    data: {
+                        labels: months,
+                        datasets: [{
+                            label: 'Gross Profit',
+                            data: grossProfit,
+                            backgroundColor: '#667eea'
+                        }, {
+                            label: 'EBITDA',
+                            data: ebitda,
+                            backgroundColor: '#764ba2'
+                        }]
+                    },
+                    options: getChartOptions()
+                });
+            }
+        }
+
+        function getChartOptions() {
+            return {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return formatCurrency(value);
+                            }
+                        }
+                    }
+                }
+            };
+        }
+
+        function switchTab(tabName) {
+            saveCurrentTabFilters();
+            currentTab = tabName;
+
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            restoreTabFilters(tabName);
+            applyCurrentTabFilters();
+        }
+
+        function saveCurrentTabFilters() {
+            tabFilters[currentTab] = {
+                month: document.getElementById('monthFilter').value,
+                fromMonth: document.getElementById('fromMonthFilter').value,
+                toMonth: document.getElementById('toMonthFilter').value,
+                branchCode: document.getElementById('branchFilter').value
+            };
+        }
+
+        function restoreTabFilters(tabName) {
+            const filters = tabFilters[tabName];
+            
+            if (!filters || Object.keys(filters).length === 0) {
+                document.getElementById('monthFilter').value = 'all';
+                document.getElementById('fromMonthFilter').value = '';
+                document.getElementById('toMonthFilter').value = '';
+                document.getElementById('branchFilter').value = 'all';
+            } else {
+                document.getElementById('monthFilter').value = filters.month || 'all';
+                document.getElementById('fromMonthFilter').value = filters.fromMonth || '';
+                document.getElementById('toMonthFilter').value = filters.toMonth || '';
+                document.getElementById('branchFilter').value = filters.branchCode || 'all';
+            }
+        }
+
+        function applyCurrentTabFilters() {
+            const filters = tabFilters[currentTab];
+            
+            if (!filters || 
+                (filters.month === 'all' && 
+                 !filters.fromMonth && 
+                 !filters.toMonth && 
+                 filters.branchCode === 'all')) {
+                currentData = allData;
+                document.getElementById('totalRecords').textContent = allData.length;
+                updateDateRange();
+                processData();
+            } else {
+                applyFilters();
+            }
+        }
+
+        function showError(error) {
+            console.error(error);
+            const errorHtml = `<div class="error-message"><strong>Error:</strong> ${error}</div>`;
+            document.querySelectorAll('.tab-content').forEach(content => {
+                if (content.querySelector('.kpi-grid')) {
+                    content.insertAdjacentHTML('afterbegin', errorHtml);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
